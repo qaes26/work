@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بنك الأسئلة - تصميم جديد</title>
+    <style>
+        :root {
+            --ferrari-red: #D40000;
+            --dark-bg: #111;
+            --light-text: #f5f5f5;
+            --grey-text: #aaa;
+            --card-bg: #1e1e1e;
+            --border-color: #333;
+            --accent-color: #fca311;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--dark-bg);
+            color: var(--light-text);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* --- شاشة البداية والأنيميشن --- */
+        #intro-screen {
+            width: 100%;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background-color: var(--dark-bg);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        #road {
+            width: 100%;
+            height: 10px;
+            background: linear-gradient(90deg, #444 0%, #444 45%, white 45%, white 55%, #444 55%, #444 100%);
+            background-size: 50px 10px;
+            position: absolute;
+            bottom: 30%;
+            animation: road-move 2s linear infinite;
+            opacity: 0;
+        }
+
+        @keyframes road-move {
+            from { background-position-x: 0px; }
+            to { background-position-x: -50px; }
+        }
+
+        #ferrari {
+            width: 250px;
+            height: auto;
+            position: absolute;
+            bottom: 30%;
+            transform: translateX(-150vw);
+            z-index: 10;
+            overflow: visible; /* Ensure SVG is not clipped */
+        }
+        
+        #ferrari .car-body {
+             fill: var(--ferrari-red);
+        }
+        #ferrari .car-window {
+            fill: #000;
+        }
+        #ferrari .car-wheel {
+            fill: #222;
+            stroke: #555;
+            stroke-width: 2;
+        }
+
+        #intro-title {
+            font-size: 3rem;
+            color: var(--ferrari-red);
+            text-shadow: 0 0 10px var(--ferrari-red);
+            opacity: 0;
+            margin-bottom: 2rem;
+            transform: translateY(20px);
+            font-weight: bold;
+        }
+        
+        #start-btn {
+            background-color: var(--ferrari-red);
+            color: var(--light-text);
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.5s ease, transform 0.5s ease, background-color 0.3s;
+            box-shadow: 0 0 20px rgba(212, 0, 0, 0.5);
+        }
+
+        #start-btn:hover {
+            background-color: #ff4545;
+        }
+
+        /* --- شاشة الأسئلة --- */
+        #quiz-screen {
+            width: 100%;
+            max-width: 800px;
+            padding: 40px 20px;
+            text-align: center;
+            opacity: 0;
+            transform: scale(0.95);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        
+        #question-header {
+            margin-bottom: 30px;
+        }
+
+        #question-header h2 {
+            font-size: 1.2rem;
+            color: var(--grey-text);
+            margin-bottom: 5px;
+        }
+        
+        #chapter-title {
+            font-size: 1.5rem;
+            color: var(--accent-color);
+            font-weight: bold;
+        }
+
+        #question-container {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 30px;
+            min-height: 300px;
+        }
+        
+        .question-text {
+            font-size: 1.8rem;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            color: var(--light-text);
+        }
+
+        .options {
+            list-style: none;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .options li {
+            background-color: #2c2c2c;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: background-color 0.3s, border-color 0.3s;
+            font-size: 1.1rem;
+        }
+        
+        .options li:hover {
+            background-color: var(--accent-color);
+            border-color: var(--accent-color);
+            color: var(--dark-bg);
+        }
+
+        .nav-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+        }
+        
+        .nav-btn {
+            background-color: transparent;
+            color: var(--light-text);
+            border: 2px solid var(--ferrari-red);
+            padding: 10px 30px;
+            font-size: 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        
+        .nav-btn:hover:not(:disabled) {
+            background-color: var(--ferrari-red);
+            color: var(--light-text);
+        }
+        
+        .nav-btn:disabled {
+            border-color: var(--grey-text);
+            color: var(--grey-text);
+            cursor: not-allowed;
+        }
+
+        #question-indicator {
+            font-size: 1rem;
+            color: var(--grey-text);
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- شاشة البداية والأنيميشن -->
+    <div id="intro-screen">
+        <h1 id="intro-title">بنك الأسئلة</h1>
+        <!-- SVG Car for reliable animation -->
+        <svg id="ferrari" viewBox="0 0 200 70" xmlns="http://www.w3.org/2000/svg">
+            <path class="car-body" d="M 10 50 C 0 40, 0 20, 15 20 L 40 20 L 50 10 L 150 10 L 160 20 L 185 20 C 200 20, 200 40, 190 50 Z" />
+            <path class="car-window" d="M 55 12 L 145 12 L 155 20 L 45 20 Z" />
+            <circle class="car-wheel" cx="45" cy="50" r="10" />
+            <circle class="car-wheel" cx="155" cy="50" r="10" />
+        </svg>
+        <div id="road"></div>
+        <button id="start-btn" class="hidden">ابدأ الاختبار</button>
+    </div>
+
+    <!-- شاشة الأسئلة -->
+    <div id="quiz-screen" class="hidden">
+        <div id="question-header">
+            <h2>إعداد: قيس طلال الجازي</h2>
+            <h3 id="chapter-title"></h3>
+        </div>
+
+        <div id="question-container">
+            <!-- Questions will be injected here by JS -->
+        </div>
+
+        <div class="nav-area">
+            <button class="nav-btn" id="prev-btn">السابق</button>
+            <span id="question-indicator"></span>
+            <button class="nav-btn" id="next-btn">التالي</button>
+        </div>
+    </div>
+
+    <script>
+        // --- All the question data remains the same ---
+        const questions = [
+      // ---------------- شابتر 1 ----------------
+      {
+        number: 1,
+        chapter: 1,
+        question: `يُسمّى العصر الحالي الذي يعتمد على التقنيات الإلكترونية ونظم المعلومات والإنترنت بـ:`,
+        options: [
+          `العصر الصناعي`,
+          `العصر الزراعي`,
+          `العصر الرقمي`,
+          `العصر التقليدي`
+        ]
+      },
+      {
+        number: 2,
+        chapter: 1,
+        question: `من مميزات الأعمال الإلكترونية أنها:`,
+        options: [
+          `تعتمد فقط على المقابلات الشخصية`,
+          `تُلغي الحاجة لأي أجهزة حاسوب`,
+          `تستخدم التقنيات الإلكترونية والإنترنت في التعاملات`,
+          `لا تحتاج إلى شبكة إنترنت`
+        ]
+      },
+      {
+        number: 3,
+        chapter: 1,
+        question: `من فوائد التجارة الإلكترونية لرجال الأعمال:`,
+        options: [
+          `زيادة مشقة السفر`,
+          `تجنّب مشقة السفر والترويج عبر الإنترنت`,
+          `الاعتماد على النقود الورقية فقط`,
+          `زيادة الوقت اللازم لإتمام الصفقة`
+        ]
+      },
+      {
+        number: 4,
+        chapter: 1,
+        question: `من فوائد التجارة الإلكترونية للزبائن:`,
+        options: [
+          `الوقوف في طوابير طويلة`,
+          `ضرورة الحضور الشخصي للمحل`,
+          `إمكان الحصول على البضاعة من خلال الإنترنت`,
+          `زيادة تكلفة الشراء دائمًا`
+        ]
+      },
+      {
+        number: 5,
+        chapter: 1,
+        question: `بناء الثقة في الأعمال الإلكترونية يعتمد أساسًا على:`,
+        options: [
+          `استخدام النقود الورقية`,
+          `التعامل الإلكتروني / الافتراضي`,
+          `المقابلة اليومية`,
+          `إلغاء استخدام التقنيات الحديثة`
+        ]
+      },
+      {
+        number: 6,
+        chapter: 1,
+        question: `من متطلبات بناء الثقة داخل المؤسسة:`,
+        options: [
+          `إخفاء المعلومات عن المرؤوسين`,
+          `كسر الحواجز بين المدير والمرؤوسين`,
+          `إضعاف روح الفريق`,
+          `إلغاء التدريب تمامًا`
+        ]
+      },
+      {
+        number: 7,
+        chapter: 1,
+        question: `من متطلبات بناء الثقة خارج المؤسسة:`,
+        options: [
+          `إهمال التكنولوجيا`,
+          `تجاهل متطلبات الزبون`,
+          `السعي للتجديد وتحقيق متطلبات الزبائن`,
+          `إيقاف التفاعل مع البيئة`
+        ]
+      },
+      {
+        number: 8,
+        chapter: 1,
+        question: `الثورة الرقمية جعلت القوة المهيمنة على الاقتصاد هي:`,
+        options: [
+          `الزراعة فقط`,
+          `الصناعة فقط`,
+          `المعلومات والمجتمع المعلوماتي`,
+          `التجارة التقليدية`
+        ]
+      },
+      {
+        number: 9,
+        chapter: 1,
+        question: `يطلق على الاقتصاد المعتمد على التكنولوجيا الرقمية وشبكات الاتصالات والإنترنت:`,
+        options: [
+          `الاقتصاد التقليدي`,
+          `الاقتصاد الزراعي`,
+          `الاقتصاد الرقمي`,
+          `الاقتصاد المغلق`
+        ]
+      },
+      {
+        number: 10,
+        chapter: 1,
+        question: `من مكونات الاقتصاد الرقمي الأساسية:`,
+        options: [
+          `الأراضي الزراعية`,
+          `الأيدي العاملة فقط`,
+          `البنية التحتية الإلكترونية، والأنشطة الإلكترونية، والتعاملات الإلكترونية`,
+          `رأس المال فقط`
+        ]
+      },
+      {
+        number: 11,
+        chapter: 1,
+        question: `الفجوة الرقمية تعني:`,
+        options: [
+          `الفرق في أسعار السلع`,
+          `الفارق بين من يمتلك القدرة على استخدام التكنولوجيا ومن لا يمتلكها`,
+          `الفرق بين الدول في عدد السكان`,
+          `الفرق في عدد الجامعات`
+        ]
+      },
+      {
+        number: 12,
+        chapter: 1,
+        question: `من أسباب اتّساع الفجوة الرقمية داخليًّا داخل البلد الواحد:`,
+        options: [
+          `ارتفاع المستوى التعليمي للجميع`,
+          `توفّر الإمكانيات المادية للجميع`,
+          `عدم قدرة بعض الأفراد على استخدام التكنولوجيا لأسباب اقتصادية أو تعليمية`,
+          `تساوي الفرص للجميع`
+        ]
+      },
+      {
+        number: 13,
+        chapter: 1,
+        question: `من الأسباب الخارجية لاتساع الفجوة الرقمية بين الدول:`,
+        options: [
+          `تقارب مستوى التكنولوجيا`,
+          `سعي الدول النامية لتوظيف التكنولوجيا بكثافة`,
+          `وجود فجوة كبيرة بين الدول المتقدمة والدول النامية في توظيف التكنولوجيا الرقمية`,
+          `تساوي حجم الاستثمار في البحث العلمي`
+        ]
+      },
+      {
+        number: 14,
+        chapter: 1,
+        question: `من أسباب الفجوة الرقمية في العالم العربي:`,
+        options: [
+          `ارتفاع مستوى الدخل بشكل كبير`,
+          `كثرة المحتوى العربي على الإنترنت`,
+          `تدني التعليم وارتفاع الأمية`,
+          `كثرة مراكز البحث العلمي المتطورة`
+        ]
+      },
+      {
+        number: 15,
+        chapter: 1,
+        question: `من التعريفات الشائعة للتجارة الإلكترونية أنها:`,
+        options: [
+          `بيع وشراء السلع فقط بالنقد الورقي`,
+          `بيع وشراء المنتجات والخدمات والمعلومات باستخدام الإنترنت`,
+          `تبادل السلع بدون أي وسائل إلكترونية`,
+          `استخدام الهاتف فقط في البيع والشراء`
+        ]
+      },
+      {
+        number: 16,
+        chapter: 1,
+        question: `من منظورات التجارة الإلكترونية كما وردت في المقرر:`,
+        options: [
+          `منظور واحد فقط هو منظور التسويق`,
+          `منظور مالي فقط`,
+          `منظور الاتصالات، وعمليات الأعمال، والخدمات، والإنترنت`,
+          `منظور الأجهزة فقط`
+        ]
+      },
+      {
+        number: 17,
+        chapter: 1,
+        question: `جانب الشراء في التجارة الإلكترونية يهتم بـ:`,
+        options: [
+          `بيع المنتجات للزبائن`,
+          `إيجاد المصادر التي تحتاجها المنظمة من المجهزين`,
+          `الإعلان عن المنتجات فقط`,
+          `إدارة الموارد البشرية`
+        ]
+      },
+      {
+        number: 18,
+        chapter: 1,
+        question: `جانب البيع في التجارة الإلكترونية يهتم بـ:`,
+        options: [
+          `شراء المواد الأولية`,
+          `شراء الأصول الثابتة`,
+          `بيع المنتجات لزبائن المنظمة`,
+          `إدارة الأجور`
+        ]
+      },
+      {
+        number: 19,
+        chapter: 1,
+        question: `الأعمال الإلكترونية تُعرَّف بأنها:`,
+        options: [
+          `استخدام البريد التقليدي`,
+          `تحويل عمليات الأعمال باستخدام تقنيات الإنترنت`,
+          `الاعتماد على الهاتف فقط`,
+          `إلغاء استخدام الحاسوب`
+        ]
+      },
+      {
+        number: 20,
+        chapter: 1,
+        question: `العلاقة بين التجارة الإلكترونية والأعمال الإلكترونية هي أن:`,
+        options: [
+          `التجارة الإلكترونية أكبر من الأعمال الإلكترونية`,
+          `الأعمال الإلكترونية جزء من التجارة الإلكترونية`,
+          `لا علاقة بينهما`,
+          `التجارة الإلكترونية جزء من الأعمال الإلكترونية`
+        ]
+      },
+      {
+        number: 21,
+        chapter: 1,
+        question: `من أسئلة المدراء عند دراسة أثر التجارة والأعمال الإلكترونية في المنظمة:`,
+        options: [
+          `ما لون الشعار؟`,
+          `ما هي الكلفة والأموال التي سيتم استثمارها؟`,
+          `ما هو عدد الموظفين في السوق؟`,
+          `ما هي ديانة الزبون؟`
+        ]
+      },
+      {
+        number: 22,
+        chapter: 1,
+        question: `من فوائد تبنّي الأعمال الإلكترونية:`,
+        options: [
+          `زيادة زمن إنجاز العمل`,
+          `تقليل الربحية`,
+          `زيادة الوصول إلى قاعدة زبائن كبيرة وتقليل الكلفة`,
+          `إلغاء التعامل مع الزبائن القدامى`
+        ]
+      },
+      {
+        number: 23,
+        chapter: 1,
+        question: `من فوائد التجارة والأعمال الإلكترونية الملموسة للمنظمات:`,
+        options: [
+          `زيادة تكلفة التسويق`,
+          `زيادة مستويات الخزن دائمًا`,
+          `تقليل تكلفة التسويق وتخفيض تكلفة سلسلة التوريد`,
+          `إلغاء التواصل مع الزبون`
+        ]
+      },
+      {
+        number: 24,
+        chapter: 1,
+        question: `من الفوائد غير الملموسة للتجارة والأعمال الإلكترونية:`,
+        options: [
+          `زيادة الأعمال الورقية`,
+          `المشاركة في الاتصالات وتعزيز المشاركة والسرعة`,
+          `تقليل سرعة تنفيذ العمل`,
+          `إخفاء المعلومات عن الزبون`
+        ]
+      },
+      {
+        number: 25,
+        chapter: 1,
+        question: `من محددات تبني التجارة والأعمال الإلكترونية:`,
+        options: [
+          `وضوح الفوائد للجميع`,
+          `انخفاض تكاليف التكنولوجيا`,
+          `عدم وجود أي علاقة بالخداع أو الخصوصية`,
+          `ارتفاع تكاليف التكنولوجيا ووجود مخاوف تتعلق بالخداع والخصوصية`
+        ]
+      },
+
+      // ---------------- شابتر 2 ----------------
+      {
+        number: 26,
+        chapter: 2,
+        question: `تعريف التجارة الإلكترونية في هذا الفصل هو أنها:`,
+        options: [
+          `تبادل منتجات فقط داخل الشركة`,
+          `عمليات البيع والشراء وتبادل المنتجات والخدمات والمعلومات باستخدام البيئة الإلكترونية`,
+          `التراسل الورقي بين الشركات`,
+          `استخدام الهاتف الأرضي فقط`
+        ]
+      },
+      {
+        number: 27,
+        chapter: 2,
+        question: `في المنظور الاتصالي للتجارة الإلكترونية تقوم التجارة بـ:`,
+        options: [
+          `توصيل البضائع والخدمات والمعلومات وعمليات الدفع عبر الإنترنت أو أي وسط إلكتروني`,
+          `تخزين البضائع في المستودع فقط`,
+          `توظيف العمالة اليدوية`,
+          `إلغاء عمليات الدفع`
+        ]
+      },
+      {
+        number: 28,
+        chapter: 2,
+        question: `في منظور عملية الأعمال للتجارة الإلكترونية يعني:`,
+        options: [
+          `تمثيل الأعمال ورقيًّا`,
+          `إلغاء الشبكات الإلكترونية`,
+          `تمثيل الأعمال إلكترونيًّا وتنفيذ العمليات عبر الشبكات`,
+          `عدم استخدام المعلومات`
+        ]
+      },
+      {
+        number: 29,
+        chapter: 2,
+        question: `في منظور الخدمة تهدف التجارة الإلكترونية إلى:`,
+        options: [
+          `زيادة التكاليف`,
+          `تخفيض تكاليف الخدمة وتحسين نوعيتها وزيادة سرعة إيصالها`,
+          `تقليل رضا الزبون`,
+          `إلغاء التعامل مع المستهلكين`
+        ]
+      },
+      {
+        number: 30,
+        chapter: 2,
+        question: `في منظور المجتمع تقدم التجارة الإلكترونية:`,
+        options: [
+          `إلغاء التواصل بين أفراد المجتمع`,
+          `تقليص وتقريب المسافات للتعلم والمشاركة وإجراء العمليات`,
+          `زيادة عزلة الأفراد`,
+          `حصر الخدمات في المدن الكبرى فقط`
+        ]
+      },
+      {
+        number: 31,
+        chapter: 2,
+        question: `بيئة التجارة الإلكترونية تتكوّن أساسًا من:`,
+        options: [
+          `المباني فقط`,
+          `البنية التحتية من المعدات المادية والبرمجية والشبكات والموقع`,
+          `الموارد البشرية فقط`,
+          `الأوراق والملفات المطبوعة`
+        ]
+      },
+      {
+        number: 32,
+        chapter: 2,
+        question: `من عناصر دورة حياة تبني الشركات الإلكترونية كما ورد في الشكل الخاص بالفصل:`,
+        options: [
+          `التوظيف – التدريب – التسريح`,
+          `بناء الموقع، محرك البحث، موقع الويب، مخزن الويب، الشحن، المحاسبة، تقاطع البيع، الدعم`,
+          `الإنتاج، الجرد، الإهلاك`,
+          `فقط التسويق والإعلان`
+        ]
+      },
+      {
+        number: 33,
+        chapter: 2,
+        question: `مخزن الويب (Web Store) في النص هو:`,
+        options: [
+          `مكتب مادي لاستلام البضائع`,
+          `مساحة تخزين داخل المتصفح يحتفظ فيها الموقع ببعض البيانات الخاصة بالمستخدم`,
+          `برنامج مكافحة فيروسات`,
+          `نوع من البريد الإلكتروني`
+        ]
+      },
+      {
+        number: 34,
+        chapter: 2,
+        question: `من ضمن عناصر إطار التجارة الإلكترونية:`,
+        options: [
+          `الناس، السياسة العامة، التسويق والإعلان، دعم الخدمات، شراكة الأعمال`,
+          `التربة، المناخ، الطقس`,
+          `الأجهزة فقط`,
+          `رأس المال فقط`
+        ]
+      },
+      {
+        number: 35,
+        chapter: 2,
+        question: `من أنواع التجارة الإلكترونية B2B هي:`,
+        options: [
+          `الأعمال إلى الأعمال حيث جميع المشاركين من منظمات أعمال`,
+          `المستهلك إلى المستهلك`,
+          `الحكومة إلى المواطن`,
+          `الأعمال إلى الموظفين`
+        ]
+      },
+      {
+        number: 36,
+        chapter: 2,
+        question: `التجارة الإلكترونية من نوع B2C تشير إلى:`,
+        options: [
+          `المستهلك يبيع للمستهلك`,
+          `الأعمال تبيع للمستهلكين الأفراد (البيع بالتجزئة)`,
+          `الحكومة تبيع للمؤسسات`,
+          `الأفراد يبيعون للحكومة`
+        ]
+      },
+      {
+        number: 37,
+        chapter: 2,
+        question: `في نموذج C2C:`,
+        options: [
+          `تتعامل الحكومات مع الشركات`,
+          `يتعامل المستهلكون مباشرة مع مستهلكين آخرين`,
+          `تتعامل الشركات مع الموردين`,
+          `تتعامل المنظمات غير الربحية مع الحكومة`
+        ]
+      },
+      {
+        number: 38,
+        chapter: 2,
+        question: `تكنولوجيا النظير إلى النظير (P2P) تُستخدم لـ:`,
+        options: [
+          `ربط الحواسيب المركزية فقط`,
+          `مشاركة ملفات البيانات والمعالجة مباشرة بين حواسيب النظير`,
+          `حظر الوصول إلى الملفات`,
+          `دعم الطباعة فقط`
+        ]
+      },
+      {
+        number: 39,
+        chapter: 2,
+        question: `التجارة الإلكترونية عبر الهاتف النقال (m-commerce) تعني:`,
+        options: [
+          `استخدام المطبوعات الورقية`,
+          `تنفيذ كل أو جزء من التجارة الإلكترونية في بيئة لاسلكية عبر أجهزة مثل الهواتف`,
+          `الشراء من المتاجر فقط`,
+          `إلغاء استخدام الشبكات`
+        ]
+      },
+      {
+        number: 40,
+        chapter: 2,
+        question: `التجارة الإلكترونية داخل الأعمال (Intra-Business EC) تشمل:`,
+        options: [
+          `الفعاليات بين المنظمة وزبائنها فقط`,
+          `الفعاليات الداخلية بين الوحدات المختلفة داخل المنظمة`,
+          `الفعاليات الحكومية`,
+          `الفعاليات الزراعية`
+        ]
+      },
+      {
+        number: 41,
+        chapter: 2,
+        question: `في نموذج E2B (الأعمال إلى الموظفين):`,
+        options: [
+          `ينقل الموظفون الخدمات إلى الزبائن`,
+          `تنقل المنظمة الخدمات والمعلومات والمنتجات إلى موظفيها`,
+          `تنقل الحكومة الخدمات إلى المواطنين`,
+          `ينقل العملاء الخدمات إلى الحكومة`
+        ]
+      },
+      {
+        number: 42,
+        chapter: 2,
+        question: `الحكومة الإلكترونية (e-government) في سياق التجارة الإلكترونية تعني:`,
+        options: [
+          `أن الحكومة لا تستخدم التكنولوجيا`,
+          `أن الحكومة تشتري وتجهز البضائع والخدمات أو المعلومات إلكترونيًّا`,
+          `أن الحكومة تمنع استخدام الإنترنت`,
+          `أن الحكومة تعتمد على الورق فقط`
+        ]
+      },
+      {
+        number: 43,
+        chapter: 2,
+        question: `نموذج الأعمال يُعرَّف بأنه:`,
+        options: [
+          `طريقة لتحديد الهيكل التنظيمي فقط`,
+          `طريقة عمل الأعمال التي تحقق بها الشركة أرباحها لاستمرارها`,
+          `طريقة لتحديد أجور الموظفين فقط`,
+          `مخطط لمبنى الشركة`
+        ]
+      },
+      {
+        number: 44,
+        chapter: 2,
+        question: `من أنواع نماذج الأعمال الثمانية المذكورة في الفصل:`,
+        options: [
+          `الزراعة – الصناعة – الخدمات`,
+          `التسويق المباشر، الوسيط، مزود المحتوى، مزود الخدمة الكامل، البنية التحتية المشاركة، تكامل القيمة الصافية، المجتمع الافتراضي، توحيد الخدمات`,
+          `الربحية – غير الربحية فقط`,
+          `الحكومي – الخاص فقط`
+        ]
+      },
+      {
+        number: 45,
+        chapter: 2,
+        question: `نموذج التسويق المباشر عبر الإنترنت يركز على:`,
+        options: [
+          `البيع من المصنع إلى الزبون مباشرة وإلغاء الوسطاء لزيادة الكفاءة`,
+          `بيع البضائع عبر الوسطاء فقط`,
+          `تخزين البضائع لفترات طويلة`,
+          `استخدام النقود الورقية فقط`
+        ]
+      },
+      {
+        number: 46,
+        chapter: 2,
+        question: `في نموذج "تسمية السعر المناسب":`,
+        options: [
+          `يحدد البائع فقط السعر`,
+          `يحدد المشتري السعر الذي يناسبه مقابل بضاعة أو خدمة`,
+          `تحدد الحكومة السعر دائمًا`,
+          `لا يوجد تفاوض على السعر`
+        ]
+      },
+      {
+        number: 47,
+        chapter: 2,
+        question: `التسويق الفيروسي (Viral Marketing) يعتمد على:`,
+        options: [
+          `إرسال رسائل إلى الأصدقاء والآخرين للالتحاق ببرامج معينة`,
+          `منع المستخدمين من مشاركة المعلومات`,
+          `استخدام التلفاز فقط`,
+          `إلغاء دور الزبون`
+        ]
+      },
+      {
+        number: 48,
+        chapter: 2,
+        question: `من فوائد الأعمال والتجارة الإلكترونية للمنظمات كما في هذا الفصل:`,
+        options: [
+          `تقليل الوصول العالمي`,
+          `تقليل ساعات العمل إلى 4 ساعات`,
+          `الوصول العالمي، تخفيض الكلفة، تطوير سلسلة التوريد، التخصيص`,
+          `زيادة المعاملات الورقية`
+        ]
+      },
+      {
+        number: 49,
+        chapter: 2,
+        question: `من فوائد التجارة الإلكترونية للمستهلكين:`,
+        options: [
+          `ندرة المنتجات والخدمات`,
+          `الوجود المطلق على مدار الساعة، وتخصيص المنتجات، وأسعار أقل`,
+          `ارتفاع دائم في الأسعار`,
+          `إجبار الزبون على الشراء من متجر واحد`
+        ]
+      },
+      {
+        number: 50,
+        chapter: 2,
+        question: `من محددات الأعمال والتجارة الإلكترونية المذكورة:`,
+        options: [
+          `توافر البنية التحتية الكاملة في كل الدول`,
+          `عدم وجود أي مشاكل قانونية`,
+          `السرّية، الثقة والمخاطر، قلة المتخصصين، قلة نماذج الأعمال، الثقافة، قلة البنية التحتية`,
+          `وضوح المعايير العالمية في كل مكان`
+        ]
+      },
+
+      // ---------------- شابتر 3 ----------------
+      {
+        number: 51,
+        chapter: 3,
+        question: `الإدارة من المنظور التنظيمي هي:`,
+        options: [
+          `نشاط فردي بعيد عن المنظمة`,
+          `إنجاز أهداف تنظيمية من خلال الأفراد وموارد أخرى`,
+          `إنجاز الأعمال بدون تخطيط`,
+          `الاعتماد على الحظ في اتخاذ القرار`
+        ]
+      },
+      {
+        number: 52,
+        chapter: 3,
+        question: `من التعريفات التفصيلية للإدارة أنها:`,
+        options: [
+          `إنجاز الأهداف بدون استخدام الوظائف الإدارية`,
+          `إنجاز الأهداف من خلال القيام بالوظائف الإدارية (تخطيط، تنظيم، توجيه، رقابة)`,
+          `مجرد إصدار الأوامر فقط`,
+          `نشاط محاسبي بحت`
+        ]
+      },
+      {
+        number: 53,
+        chapter: 3,
+        question: `المدير هو الفرد الذي:`,
+        options: [
+          `يعمل منفردًا دون فريق`,
+          `يهتم بتقييم إنجازات الآخرين ويقرّ الخطط لتحقيق الأهداف التنظيمية`,
+          `لا يشارك في التخطيط`,
+          `يعمل خارج المنظمة فقط`
+        ]
+      },
+      {
+        number: 54,
+        chapter: 3,
+        question: `الإدارة العلمية لدى "تايلور" تقوم على:`,
+        options: [
+          `الاعتماد على الخبرة فقط`,
+          `عدم استخدام أي قياس للوقت`,
+          `وجود طريقة نموذجية لأداء أي عمل والبحث عن أفضل أسلوب علمي لإنجازه`,
+          `تجاهل تدريب العاملين`
+        ]
+      },
+      {
+        number: 55,
+        chapter: 3,
+        question: `من مفاهيم الإدارة العلمية عند "تايلور":`,
+        options: [
+          `الإبقاء على المفاهيم القديمة المبنية على التجربة والخطأ`,
+          `استخدام الطرق العلمية في اختيار وتدريب العاملين`,
+          `إلغاء دراسة الوقت والحركة`,
+          `عدم مشاركة العمال في المكاسب`
+        ]
+      },
+      {
+        number: 56,
+        chapter: 3,
+        question: `من مستويات الإدارة في الهرم التنظيمي:`,
+        options: [
+          `مستوى واحد فقط`,
+          `الإدارة العليا، والإدارة الوسطى، والإدارة التنفيذية (الخط الأول)`,
+          `الإدارة التنفيذية فقط`,
+          `الإدارة المتوسطية فقط`
+        ]
+      },
+      {
+        number: 57,
+        chapter: 3,
+        question: `الإدارة العليا تشمل عادة:`,
+        options: [
+          `رؤساء الأقسام فقط`,
+          `المشرفين على العمال`,
+          `المدير العام، المدير التنفيذي، رئيس وأعضاء مجلس الإدارة`,
+          `الموظفين الجدد`
+        ]
+      },
+      {
+        number: 58,
+        chapter: 3,
+        question: `من مسؤوليات الإدارة العليا:`,
+        options: [
+          `تنفيذ الأعمال اليومية فقط`,
+          `إعداد التقارير اليومية`,
+          `رسم السياسات والاستراتيجيات ووضع الأهداف الشاملة والهيكل التنظيمي`,
+          `الإشراف المباشر على خطوط الإنتاج فقط`
+        ]
+      },
+      {
+        number: 59,
+        chapter: 3,
+        question: `الإدارة الوسطى مسؤولة عن:`,
+        options: [
+          `وضع الخطط الفرعية في ضوء الخطة العامة ومتابعة التنفيذ`,
+          `وضع السياسة العامة فقط`,
+          `تنفيذ الأعمال البسيطة`,
+          `تدريب العمال المهنيين فقط`
+        ]
+      },
+      {
+        number: 60,
+        chapter: 3,
+        question: `الإدارة التنفيذية (الخط الأول) مسؤولة عن:`,
+        options: [
+          `رسم الاستراتيجيات العامة`,
+          `علاقات الدولة الخارجية`,
+          `تنفيذ الخطط والأهداف ومتابعة العمل اليومي وجودة وكمية الإنتاج`,
+          `وضع الهيكل التنظيمي الكامل`
+        ]
+      },
+      {
+        number: 61,
+        chapter: 3,
+        question: `من الوظائف الإدارية الأساسية:`,
+        options: [
+          `التخطيط، التنظيم، القيادة/التوجيه، الرقابة`,
+          `البيع، الشراء، الإعلان`,
+          `الإنتاج، الصيانة، التسويق`,
+          `التوظيف فقط`
+        ]
+      },
+      {
+        number: 62,
+        chapter: 3,
+        question: `وظيفة التخطيط تتضمن:`,
+        options: [
+          `تنفيذ الأعمال مباشرة`,
+          `تحديد الأهداف المستقبلية والتنبؤ بالطرق الموصلة إليها`,
+          `مراقبة الأداء فقط`,
+          `كتابة التقارير اليومية فقط`
+        ]
+      },
+      {
+        number: 63,
+        chapter: 3,
+        question: `وظيفة التنظيم تتضمن:`,
+        options: [
+          `تحديد الأهداف العامة`,
+          `خلق هيكل العلاقات الرسمية بين العاملين وتنسيق الجهود وتوزيع المهام`,
+          `تقييم أداء الموظفين فقط`,
+          `التفاوض مع الموردين فقط`
+        ]
+      },
+      {
+        number: 64,
+        chapter: 3,
+        question: `وظيفة القيادة (التوجيه) تتمثل في:`,
+        options: [
+          `حفظ السجلات المحاسبية`,
+          `الاتصال بالآخرين وترغيبهم على العمل لتحقيق أهداف المنظمة`,
+          `تصميم المباني`,
+          `تحديد الرواتب فقط`
+        ]
+      },
+      {
+        number: 65,
+        chapter: 3,
+        question: `وظيفة الرقابة تهدف إلى:`,
+        options: [
+          `التأكد من أن الأعمال المخططة هي المنفذة واتخاذ الإجراءات التصحيحية عند الانحراف`,
+          `وضع الأهداف فقط`,
+          `تشجيع الانحراف عن المعايير`,
+          `تجاهل النتائج`
+        ]
+      },
+      {
+        number: 66,
+        chapter: 3,
+        question: `من خطوات عملية الرقابة:`,
+        options: [
+          `جمع الأموال – توزيع الأرباح`,
+          `تحديد معايير الأداء، قياس الأداء، القيام بالإجراءات التصحيحية، الاستمرار بالرقابة`,
+          `وضع الإعلان – إطلاق المنتج`,
+          `التدريب – التعيين فقط`
+        ]
+      },
+      {
+        number: 67,
+        chapter: 3,
+        question: `من الأدوار التفاعلية للمدير:`,
+        options: [
+          `المرشد، الناشر، المصرّح`,
+          `المغامر، معالج المشاكل`,
+          `القدوة، القائد، حلقة الوصل`,
+          `المفاوض، موزع الموارد`
+        ]
+      },
+      {
+        number: 68,
+        chapter: 3,
+        question: `من الأدوار المعلوماتية للمدير:`,
+        options: [
+          `القدوة والقائد`,
+          `المرشد (المراقب للبيئة)، الناشر، الناطق الرسمي`,
+          `المغامر، معالج المشاGكل`,
+          `المفاوض، موزع الموارد`
+        ]
+      },
+      {
+        number: 69,
+        chapter: 3,
+        question: `من الأدوار القرارية للمدير:`,
+        options: [
+          `الريادي/المغامر، معالج المشاكل، موزع الموارد، المفاوض`,
+          `القدوة، القائد، حلقة الوصل`,
+          `المرشد، الناشر، الناطق الرسمي`,
+          `المراقب، المحاسب، المبرمج`
+        ]
+      },
+      {
+        number: 70,
+        chapter: 3,
+        question: `من المهارات الإدارية الأساسية التي يجب أن يمتلكها المدير:`,
+        options: [
+          `مهارة الرسم فقط`,
+          `المهارات الفنية، التفاعلية، الفكرية، ومهارات الاتصال`,
+          `المهارات اليدوية فقط`,
+          `مهارات الحفظ فقط`
+        ]
+      }
+    ];
+
+        const introScreen = document.getElementById('intro-screen');
+        const ferrari = document.getElementById('ferrari');
+        const road = document.getElementById('road');
+        const introTitle = document.getElementById('intro-title');
+        const startBtn = document.getElementById('start-btn');
+
+        const quizScreen = document.getElementById('quiz-screen');
+        const questionContainer = document.getElementById('question-container');
+        const chapterTitle = document.getElementById('chapter-title');
+        const questionIndicator = document.getElementById('question-indicator');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        
+        const optionLetters = ['أ', 'ب', 'ج', 'د'];
+        let currentIndex = 0;
+
+        // --- Animation Logic ---
+        window.addEventListener('load', () => {
+            // Start the sequence
+            setTimeout(() => {
+                ferrari.style.transition = 'transform 2s ease-in-out';
+                ferrari.style.transform = 'translateX(50vw)'; // Drive to center
+            }, 500);
+            
+            setTimeout(() => {
+                road.style.animationPlayState = 'running';
+                road.style.opacity = 1;
+                ferrari.style.transition = 'transform 1s ease-in';
+                ferrari.style.transform = 'translateX(150vw)'; // Drive off screen
+            }, 2500);
+
+            setTimeout(() => {
+                introTitle.style.opacity = 1;
+                introTitle.style.transform = 'translateY(0)';
+            }, 3000);
+            
+            setTimeout(() => {
+                startBtn.classList.remove('hidden');
+                startBtn.style.opacity = 1;
+                startBtn.style.transform = 'translateY(0)';
+            }, 3500);
+        });
+
+
+        // --- Quiz Logic ---
+        function renderQuestion(index) {
+            const q = questions[index];
+            if (!q) return;
+
+            const optionsHtml = q.options.map((opt, i) => `<li>${opt}</li>`).join("");
+
+            questionContainer.innerHTML = `
+                <div class="question-text">${q.number}. ${q.question}</div>
+                <ul class="options">
+                    ${optionsHtml}
+                </ul>
+            `;
+            
+            let chapText = "";
+            if (q.chapter === 1) {
+                chapText = "شابتر 1: الأعمال والتجارة الإلكترونية";
+            } else if (q.chapter === 2) {
+                chapText = "شابتر 2: أسس الأعمال والتجارة الإلكترونية";
+            } else {
+                chapText = "شابتر 3: المستويات والوظائف الإدارية";
+            }
+            chapterTitle.textContent = chapText;
+
+            questionIndicator.textContent = `سؤال ${index + 1} من ${questions.length}`;
+
+            prevBtn.disabled = index === 0;
+            nextBtn.disabled = index === questions.length - 1;
+        }
+
+        startBtn.addEventListener('click', () => {
+            introScreen.style.transition = 'opacity 0.5s ease';
+            introScreen.style.opacity = 0;
+            setTimeout(() => {
+                introScreen.classList.add('hidden');
+                quizScreen.classList.remove('hidden');
+                quizScreen.style.opacity = 1;
+                quizScreen.style.transform = 'scale(1)';
+            }, 500);
+            
+            renderQuestion(currentIndex);
+        });
+
+        prevBtn.addEventListener('click', () => {
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderQuestion(currentIndex);
+            }
+        });
+
+        nextBtn.addEventListener('click', () => {
+            if (currentIndex < questions.length - 1) {
+                currentIndex++;
+                renderQuestion(currentIndex);
+            }
+        });
+
+    </script>
+</body>
+</html>

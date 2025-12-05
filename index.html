@@ -1,262 +1,246 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>بنك الأسئلة - تصميم جديد</title>
-    <style>
-        :root {
-            --ferrari-red: #D40000;
-            --dark-bg: #111;
-            --light-text: #f5f5f5;
-            --grey-text: #aaa;
-            --card-bg: #1e1e1e;
-            --border-color: #333;
-            --accent-color: #fca311;
-        }
+  <meta charset="UTF-8" />
+  <title>بنك الأسئلة - قيس طلال الجازي</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
+    body {
+      font-family: "Tahoma", "Arial", sans-serif;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #f9fafb;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+    }
 
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--dark-bg);
-            color: var(--light-text);
-            overflow: hidden;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 100vh;
-        }
+    .hidden {
+      display: none;
+    }
 
-        .hidden {
-            display: none !important;
-        }
+    /* شاشة البداية */
+    #start-screen {
+      text-align: center;
+      background: rgba(15, 23, 42, 0.96);
+      padding: 30px 20px;
+      border-radius: 18px;
+      box-shadow: 0 20px 60px rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      max-width: 400px;
+      width: 100%;
+    }
 
-        /* --- شاشة البداية والأنيميشن --- */
-        #intro-screen {
-            width: 100%;
-            height: 100vh;
-            position: fixed;
-            top: 0;
-            left: 0;
-            background-color: var(--dark-bg);
-            z-index: 1000;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-direction: column;
-        }
+    #start-screen h1 {
+      font-size: 22px;
+      margin-bottom: 10px;
+      color: #facc15;
+    }
 
-        #road {
-            width: 100%;
-            height: 10px;
-            background: linear-gradient(90deg, #444 0%, #444 45%, white 45%, white 55%, #444 55%, #444 100%);
-            background-size: 50px 10px;
-            position: absolute;
-            bottom: 30%;
-            animation: road-move 2s linear infinite;
-            opacity: 0;
-        }
+    #start-screen p {
+      font-size: 15px;
+      margin-bottom: 20px;
+      color: #e5e7eb;
+    }
 
-        @keyframes road-move {
-            from { background-position-x: 0px; }
-            to { background-position-x: -50px; }
-        }
+    #start-btn {
+      border: none;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 15px;
+      cursor: pointer;
+      background: #22c55e;
+      color: #022c22;
+      font-weight: 600;
+      transition: background 0.2s ease, transform 0.1s ease, box-shadow 0.1s ease;
+      box-shadow: 0 4px 12px rgba(34, 197, 94, 0.4);
+      min-width: 140px;
+    }
 
-        #ferrari {
-            width: 250px;
-            height: auto;
-            position: absolute;
-            bottom: 30%;
-            transform: translateX(-150vw);
-            z-index: 10;
-            overflow: visible; /* Ensure SVG is not clipped */
-        }
-        
-        #ferrari .car-body {
-             fill: var(--ferrari-red);
-        }
-        #ferrari .car-window {
-            fill: #000;
-        }
-        #ferrari .car-wheel {
-            fill: #222;
-            stroke: #555;
-            stroke-width: 2;
-        }
+    #start-btn:hover {
+      background: #16a34a;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(34, 197, 94, 0.5);
+    }
 
-        #intro-title {
-            font-size: 3rem;
-            color: var(--ferrari-red);
-            text-shadow: 0 0 10px var(--ferrari-red);
-            opacity: 0;
-            margin-bottom: 2rem;
-            transform: translateY(20px);
-            font-weight: bold;
-        }
-        
-        #start-btn {
-            background-color: var(--ferrari-red);
-            color: var(--light-text);
-            border: none;
-            padding: 15px 40px;
-            font-size: 1.5rem;
-            font-weight: bold;
-            border-radius: 5px;
-            cursor: pointer;
-            opacity: 0;
-            transform: translateY(20px);
-            transition: opacity 0.5s ease, transform 0.5s ease, background-color 0.3s;
-            box-shadow: 0 0 20px rgba(212, 0, 0, 0.5);
-        }
+    /* شاشة الأسئلة */
+    #quiz-screen {
+      max-width: 900px;
+      width: 100%;
+      background: rgba(15, 23, 42, 0.96);
+      border-radius: 18px;
+      padding: 24px 20px 20px;
+      box-shadow: 0 20px 60px rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+    }
 
-        #start-btn:hover {
-            background-color: #ff4545;
-        }
+    .question-header {
+      margin-bottom: 18px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.4);
+      padding-bottom: 10px;
+    }
 
-        /* --- شاشة الأسئلة --- */
-        #quiz-screen {
-            width: 100%;
-            max-width: 800px;
-            padding: 40px 20px;
-            text-align: center;
-            opacity: 0;
-            transform: scale(0.95);
-            transition: opacity 0.8s ease, transform 0.8s ease;
-        }
-        
-        #question-header {
-            margin-bottom: 30px;
-        }
+    .question-header h2 {
+      font-size: 18px;
+      margin-bottom: 6px;
+      color: #facc15;
+    }
 
-        #question-header h2 {
-            font-size: 1.2rem;
-            color: var(--grey-text);
-            margin-bottom: 5px;
-        }
-        
-        #chapter-title {
-            font-size: 1.5rem;
-            color: var(--accent-color);
-            font-weight: bold;
-        }
+    .question-header h3 {
+      font-size: 15px;
+      color: #e5e7eb;
+      font-weight: 400;
+    }
 
-        #question-container {
-            background-color: var(--card-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 10px;
-            padding: 30px;
-            margin-bottom: 30px;
-            min-height: 300px;
-        }
-        
-        .question-text {
-            font-size: 1.8rem;
-            line-height: 1.6;
-            margin-bottom: 30px;
-            color: var(--light-text);
-        }
+    .question-box {
+      background: rgba(15, 23, 42, 0.8);
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      padding: 18px 16px;
+    }
 
-        .options {
-            list-style: none;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
-        }
+    .student-name {
+      font-size: 14px;
+      color: #f97316;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
 
-        .options li {
-            background-color: #2c2c2c;
-            padding: 15px;
-            border-radius: 8px;
-            border: 1px solid var(--border-color);
-            cursor: pointer;
-            transition: background-color 0.3s, border-color 0.3s;
-            font-size: 1.1rem;
-        }
-        
-        .options li:hover {
-            background-color: var(--accent-color);
-            border-color: var(--accent-color);
-            color: var(--dark-bg);
-        }
+    .question-text {
+      font-size: 16px;
+      margin-bottom: 16px;
+      line-height: 1.7;
+      color: #f9fafb;
+    }
 
-        .nav-area {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-top: 20px;
-        }
-        
-        .nav-btn {
-            background-color: transparent;
-            color: var(--light-text);
-            border: 2px solid var(--ferrari-red);
-            padding: 10px 30px;
-            font-size: 1rem;
-            border-radius: 5px;
-            cursor: pointer;
-            transition: background-color 0.3s, color 0.3s;
-        }
-        
-        .nav-btn:hover:not(:disabled) {
-            background-color: var(--ferrari-red);
-            color: var(--light-text);
-        }
-        
-        .nav-btn:disabled {
-            border-color: var(--grey-text);
-            color: var(--grey-text);
-            cursor: not-allowed;
-        }
+    .options {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 15px;
+    }
 
-        #question-indicator {
-            font-size: 1rem;
-            color: var(--grey-text);
-        }
+    .options li {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      background: rgba(15, 23, 42, 0.7);
+    }
 
-    </style>
+    .option-label {
+      font-weight: 700;
+      color: #38bdf8;
+      margin-left: 6px;
+    }
+
+    .nav-area {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 16px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .nav-buttons {
+      display: flex;
+      gap: 10px;
+    }
+
+    button {
+      border: none;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 14px;
+      cursor: pointer;
+      background: #22c55e;
+      color: #022c22;
+      font-weight: 600;
+      transition: background 0.2s ease, transform 0.1s ease, box-shadow 0.1s ease;
+      box-shadow: 0 4px 12px rgba(34, 197, 94, 0.4);
+      min-width: 110px;
+    }
+
+    button:hover:not(:disabled) {
+      background: #16a34a;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(34, 197, 94, 0.5);
+    }
+
+    button:disabled {
+      background: #4b5563;
+      color: #9ca3af;
+      box-shadow: none;
+      cursor: default;
+    }
+
+    .question-indicator {
+      font-size: 13px;
+      color: #cbd5f5;
+    }
+
+    .chapter-pill {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.7);
+      color: #e0f2fe;
+    }
+
+    @media (max-width: 600px) {
+      #quiz-screen {
+        padding: 18px 14px;
+      }
+      .question-text {
+        font-size: 15px;
+      }
+      button {
+        width: 100px;
+        padding: 7px 10px;
+      }
+    }
+  </style>
 </head>
 <body>
 
-    <!-- شاشة البداية والأنيميشن -->
-    <div id="intro-screen">
-        <h1 id="intro-title">بنك الأسئلة</h1>
-        <!-- SVG Car for reliable animation -->
-        <svg id="ferrari" viewBox="0 0 200 70" xmlns="http://www.w3.org/2000/svg">
-            <path class="car-body" d="M 10 50 C 0 40, 0 20, 15 20 L 40 20 L 50 10 L 150 10 L 160 20 L 185 20 C 200 20, 200 40, 190 50 Z" />
-            <path class="car-window" d="M 55 12 L 145 12 L 155 20 L 45 20 Z" />
-            <circle class="car-wheel" cx="45" cy="50" r="10" />
-            <circle class="car-wheel" cx="155" cy="50" r="10" />
-        </svg>
-        <div id="road"></div>
-        <button id="start-btn" class="hidden">ابدأ الاختبار</button>
+  <!-- شاشة البداية البسيطة -->
+  <div id="start-screen">
+    <h1>إعداد الطالب: قيس طلال الجازي</h1>
+    <p>انقر للبدء في حل ومراجعة 70 سؤال من شابتر 1 إلى 3</p>
+    <button id="start-btn">انقر للبدء</button>
+  </div>
+
+  <!-- شاشة الأسئلة -->
+  <div id="quiz-screen" class="hidden">
+    <div class="question-header">
+      <h2>إعداد الطالب: قيس طلال الجازي</h2>
+      <h3 id="chapter-title">الأسئلة</h3>
     </div>
 
-    <!-- شاشة الأسئلة -->
-    <div id="quiz-screen" class="hidden">
-        <div id="question-header">
-            <h2>إعداد: قيس طلال الجازي</h2>
-            <h3 id="chapter-title"></h3>
-        </div>
+    <div id="question-container"></div>
 
-        <div id="question-container">
-            <!-- Questions will be injected here by JS -->
-        </div>
-
-        <div class="nav-area">
-            <button class="nav-btn" id="prev-btn">السابق</button>
-            <span id="question-indicator"></span>
-            <button class="nav-btn" id="next-btn">التالي</button>
-        </div>
+    <div class="nav-area">
+      <div class="nav-buttons">
+        <button id="prev-btn">السؤال السابق</button>
+        <button id="next-btn">السؤال التالي</button>
+      </div>
+      <div>
+        <span class="chapter-pill" id="chapter-pill"></span><br />
+        <span class="question-indicator" id="question-number"></span>
+      </div>
     </div>
+  </div>
 
-    <script>
-        // --- All the question data remains the same ---
-        const questions = [
+  <script>
+    const questions = [
       // ---------------- شابتر 1 ----------------
       {
         number: 1,
@@ -1006,7 +990,7 @@
         options: [
           `القدوة والقائد`,
           `المرشد (المراقب للبيئة)، الناشر، الناطق الرسمي`,
-          `المغامر، معالج المشاGكل`,
+          `المغامر، معالج المشاكل`,
           `المفاوض، موزع الموارد`
         ]
       },
@@ -1034,107 +1018,75 @@
       }
     ];
 
-        const introScreen = document.getElementById('intro-screen');
-        const ferrari = document.getElementById('ferrari');
-        const road = document.getElementById('road');
-        const introTitle = document.getElementById('intro-title');
-        const startBtn = document.getElementById('start-btn');
+    const startScreen = document.getElementById('start-screen');
+    const startBtn = document.getElementById('start-btn');
+    const quizScreen = document.getElementById('quiz-screen');
+    const questionContainer = document.getElementById('question-container');
+    const chapterTitle = document.getElementById('chapter-title');
+    const chapterPill = document.getElementById('chapter-pill');
+    const questionNumber = document.getElementById('question-number');
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
 
-        const quizScreen = document.getElementById('quiz-screen');
-        const questionContainer = document.getElementById('question-container');
-        const chapterTitle = document.getElementById('chapter-title');
-        const questionIndicator = document.getElementById('question-indicator');
-        const prevBtn = document.getElementById('prev-btn');
-        const nextBtn = document.getElementById('next-btn');
-        
-        const optionLetters = ['أ', 'ب', 'ج', 'د'];
-        let currentIndex = 0;
+    const optionLetters = ['أ', 'ب', 'ج', 'د'];
+    let currentIndex = 0;
 
-        // --- Animation Logic ---
-        window.addEventListener('load', () => {
-            // Start the sequence
-            setTimeout(() => {
-                ferrari.style.transition = 'transform 2s ease-in-out';
-                ferrari.style.transform = 'translateX(50vw)'; // Drive to center
-            }, 500);
-            
-            setTimeout(() => {
-                road.style.animationPlayState = 'running';
-                road.style.opacity = 1;
-                ferrari.style.transition = 'transform 1s ease-in';
-                ferrari.style.transform = 'translateX(150vw)'; // Drive off screen
-            }, 2500);
+    function renderQuestion(index) {
+      const q = questions[index];
 
-            setTimeout(() => {
-                introTitle.style.opacity = 1;
-                introTitle.style.transform = 'translateY(0)';
-            }, 3000);
-            
-            setTimeout(() => {
-                startBtn.classList.remove('hidden');
-                startBtn.style.opacity = 1;
-                startBtn.style.transform = 'translateY(0)';
-            }, 3500);
-        });
+      const optionsHtml = q.options.map((opt, i) => `
+        <li>
+          <span class="option-label">(${optionLetters[i]})</span>
+          ${opt}
+        </li>
+      `).join("");
 
+      questionContainer.innerHTML = `
+        <div class="question-box">
+          <div class="student-name">إعداد الطالب: قيس طلال الجازي</div>
+          <div class="question-text">${q.number}. ${q.question}</div>
+          <ul class="options">
+            ${optionsHtml}
+          </ul>
+        </div>
+      `;
 
-        // --- Quiz Logic ---
-        function renderQuestion(index) {
-            const q = questions[index];
-            if (!q) return;
+      let chapText = "";
+      if (q.chapter === 1) {
+        chapText = "الأسئلة من شابتر 1: الأعمال الإلكترونية والتجارة الإلكترونية";
+      } else if (q.chapter === 2) {
+        chapText = "الأسئلة من شابتر 2: أسس الأعمال الإلكترونية والتجارة الإلكترونية";
+      } else {
+        chapText = "الأسئلة من شابتر 3: المستويات والوظائف الإدارية";
+      }
+      chapterTitle.textContent = chapText;
 
-            const optionsHtml = q.options.map((opt, i) => `<li>${opt}</li>`).join("");
+      chapterPill.textContent = `السؤال رقم ${q.number} من ${questions.length}`;
+      questionNumber.textContent = `الموقع يعرض سؤالًا واحدًا في كل صفحة. استخدم الأزرار للتنقل بين الأسئلة.`;
 
-            questionContainer.innerHTML = `
-                <div class="question-text">${q.number}. ${q.question}</div>
-                <ul class="options">
-                    ${optionsHtml}
-                </ul>
-            `;
-            
-            let chapText = "";
-            if (q.chapter === 1) {
-                chapText = "شابتر 1: الأعمال والتجارة الإلكترونية";
-            } else if (q.chapter === 2) {
-                chapText = "شابتر 2: أسس الأعمال والتجارة الإلكترونية";
-            } else {
-                chapText = "شابتر 3: المستويات والوظائف الإدارية";
-            }
-            chapterTitle.textContent = chapText;
+      prevBtn.disabled = index === 0;
+      nextBtn.disabled = index === questions.length - 1;
+    }
 
-            questionIndicator.textContent = `سؤال ${index + 1} من ${questions.length}`;
+    startBtn.addEventListener('click', () => {
+      startScreen.classList.add('hidden');
+      quizScreen.classList.remove('hidden');
+      renderQuestion(currentIndex);
+    });
 
-            prevBtn.disabled = index === 0;
-            nextBtn.disabled = index === questions.length - 1;
-        }
+    prevBtn.addEventListener('click', () => {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderQuestion(currentIndex);
+      }
+    });
 
-        startBtn.addEventListener('click', () => {
-            introScreen.style.transition = 'opacity 0.5s ease';
-            introScreen.style.opacity = 0;
-            setTimeout(() => {
-                introScreen.classList.add('hidden');
-                quizScreen.classList.remove('hidden');
-                quizScreen.style.opacity = 1;
-                quizScreen.style.transform = 'scale(1)';
-            }, 500);
-            
-            renderQuestion(currentIndex);
-        });
-
-        prevBtn.addEventListener('click', () => {
-            if (currentIndex > 0) {
-                currentIndex--;
-                renderQuestion(currentIndex);
-            }
-        });
-
-        nextBtn.addEventListener('click', () => {
-            if (currentIndex < questions.length - 1) {
-                currentIndex++;
-                renderQuestion(currentIndex);
-            }
-        });
-
-    </script>
+    nextBtn.addEventListener('click', () => {
+      if (currentIndex < questions.length - 1) {
+        currentIndex++;
+        renderQuestion(currentIndex);
+      }
+    });
+  </script>
 </body>
 </html>
